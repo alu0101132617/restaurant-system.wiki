@@ -380,11 +380,3 @@ Checklist antes de lanzar a producción:
 - [ ] HTTPS y headers de seguridad (HSTS, CORS, CSP)
 
 ---
-
-Si quieres, lo siguiente que puedo hacer:
-- Generar páginas individuales de la wiki a partir de esta Home: "API", "Arquitectura", "Despliegue", "Contribución".
-- Adaptar los comandos y ejemplos exactamente al stack del repo (por ejemplo: reemplazar comandos por pip/Flask/Django si usas Python).
-- Preparar un archivo de OpenAPI/Swagger inicial con los endpoints listados.
-- Crear plantillas de issues y PR para la carpeta .github.
-
-Dime cuál de estas tareas quieres que haga siguiente y la hago: crear las páginas adicionales en la wiki, adaptar la wiki al stack real del repo, o generar la documentación OpenAPI inicial.
