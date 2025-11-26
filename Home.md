@@ -1,1 +1,390 @@
-Welcome to the restaurant-system wiki!
+# Restaurant System — Wiki (Primera versión, en profundidad)
+
+Bienvenido/a a la primera versión en profundidad de la wiki del proyecto "restaurant-system". He preparado una página Home completa que cubre la visión general, cómo empezar, arquitectura, modelo de datos, API/Endpoints comunes, despliegue, pruebas, contribución y más. Si tu proyecto usa un stack distinto al ejemplo, dímelo y adapto esta wiki a las herramientas y comandos reales del repositorio. A continuación encontrarás la versión propuesta para la Home de la wiki.
+
+---
+
+## Índice
+- Resumen del proyecto
+- Objetivos y alcance
+- Stack tecnológico (ejemplo)
+- Estructura del repositorio
+- Empezar (instalación y ejecución local)
+- Base de datos: modelo y migraciones
+- API (endpoints principales y ejemplos)
+- Frontend (si aplica)
+- Autenticación y autorización
+- Tests, CI y calidad
+- Docker & despliegue
+- Contribuir
+- Roadmap
+- Solución de problemas (Troubleshooting)
+- Contacto y licencias
+
+---
+
+## 1. Resumen del proyecto
+Restaurant System es una aplicación para gestionar operaciones de un restaurante: gestión de restaurantes/sucursales, cartas (menús), pedidos, mesas/reservas y usuarios (clientes y personal). Proporciona:
+- API REST (o GraphQL) para la lógica de negocio.
+- Panel de administración para el personal del restaurante.
+- Interfaz cliente para realizar pedidos y reservas.
+- Integración con pasarelas de pago (opcional).
+
+Este documento documenta el diseño, cómo levantar el entorno, endpoints principales y prácticas para contribuir.
+
+---
+
+## 2. Objetivos y alcance
+- MVP: CRUD para restaurantes, menús, ítems, mesas, reservas y pedidos.
+- Roles: Admin, Staff (cocina/servicio), Cliente.
+- Gestión de estado de pedidos (pendiente, en preparación, servido, cancelado).
+- Histórico de pedidos y facturación básica.
+- Extensiones futuras: notificaciones en tiempo real, integración POS, analíticas, multi-sede.
+
+---
+
+## 3. Stack tecnológico (ejemplo)
+A continuación se propone un stack común. Si el repo usa otro stack, actualiza esta sección.
+
+- Backend: Node.js + Express (o NestJS)
+- ORM: Sequelize o TypeORM
+- Base de datos: PostgreSQL
+- Frontend: React (create-react-app / Vite) o Next.js
+- Autenticación: JWT + refresh tokens
+- Contenerización: Docker + docker-compose
+- CI: GitHub Actions
+- Tests: Jest + Supertest (backend), React Testing Library (frontend)
+
+---
+
+## 4. Estructura del repositorio (ejemplo)
+- /backend — código del API
+  - /src
+    - /controllers
+    - /services
+    - /models
+    - /routes
+    - /migrations
+    - /tests
+- /frontend — aplicación cliente / panel administrativo
+- /docker — Dockerfiles / docker-compose.yml (opcional)
+- README.md
+- .github/workflows — CI
+
+(Ajusta según la estructura real del repo.)
+
+---
+
+## 5. Empezar (instalación y ejecución local)
+
+Requisitos
+- Git
+- Node.js >= 16 (si se usa Node)
+- PostgreSQL >= 12 (o la DB que use el proyecto)
+- Docker (opcional)
+
+Clonar el repositorio:
+```bash
+git clone https://github.com/alu0101132617/restaurant-system.git
+cd restaurant-system
+```
+
+Ejemplo: preparación del backend (Node.js)
+```bash
+cd backend
+cp .env.example .env
+# editar .env (DATABASE_URL, JWT_SECRET, etc.)
+npm install
+npm run migrate   # corre migraciones
+npm run seed      # (opcional) carga datos de prueba
+npm run dev       # arranca en modo desarrollo
+```
+
+Si usas Docker:
+```bash
+docker-compose up --build
+# o
+docker compose up --build
+```
+
+Variables de entorno típicas (ejemplo .env):
+```
+PORT=3000
+NODE_ENV=development
+DATABASE_URL=postgres://user:password@localhost:5432/restaurant_db
+JWT_SECRET=tu_secreto_largo
+JWT_EXPIRES_IN=1d
+```
+
+---
+
+## 6. Base de datos: modelo y migraciones
+
+Modelo de datos (resumen conceptual — tablas principales)
+- users: id, name, email, password_hash, role (admin/staff/client), created_at
+- restaurants: id, name, address, phone, timezone
+- branches (opcional): id, restaurant_id, name, address
+- menus: id, restaurant_id, name, active
+- menu_items: id, menu_id, name, description, price, available
+- tables: id, branch_id, name/number, seats
+- reservations: id, table_id, user_id, party_size, start_time, status
+- orders: id, user_id, table_id (opcional), status, total, created_at
+- order_items: id, order_id, menu_item_id, qty, price
+
+ERD simplificado (texto)
+Users —< Orders >— OrderItems >— MenuItems
+Restaurants —< Menus —< MenuItems
+Branches —< Tables —< Reservations
+
+Migraciones
+- Mantener migraciones versionadas (Sequelize-cli, TypeORM migrations, Flyway, etc.)
+- Comandos típicos:
+```bash
+# Sequelize
+npx sequelize db:migrate
+npx sequelize db:seed:all
+```
+
+---
+
+## 7. API — Endpoints principales (ejemplos REST)
+
+Autenticación
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/refresh
+- POST /api/auth/logout
+
+Usuarios
+- GET /api/users (admin)
+- GET /api/users/:id
+- PUT /api/users/:id
+- DELETE /api/users/:id
+
+Restaurantes / Sedes / Menús
+- GET /api/restaurants
+- POST /api/restaurants
+- GET /api/restaurants/:id
+- GET /api/restaurants/:id/menus
+- POST /api/restaurants/:id/menus
+
+Menu items
+- GET /api/menu-items
+- POST /api/menu-items
+- PUT /api/menu-items/:id
+- DELETE /api/menu-items/:id
+
+Mesas / Reservas / Pedidos
+- GET /api/branches/:branchId/tables
+- POST /api/branches/:branchId/reservations
+- POST /api/orders
+- GET /api/orders/:id
+- PATCH /api/orders/:id/status
+
+Ejemplo: crear pedido (curl)
+```bash
+curl -X POST "http://localhost:3000/api/orders" \
+  -H "Authorization: Bearer <TOKEN>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "userId": 10,
+    "tableId": 3,
+    "items": [
+      {"menuItemId": 5, "qty": 2},
+      {"menuItemId": 7, "qty": 1}
+    ]
+  }'
+```
+
+Respuesta esperada (ejemplo)
+```json
+{
+  "id": 123,
+  "userId": 10,
+  "status": "pending",
+  "total": 24.50,
+  "items": [
+    {"menuItemId": 5, "qty": 2, "price": 8.0},
+    {"menuItemId": 7, "qty": 1, "price": 8.5}
+  ],
+  "createdAt": "2025-11-26T10:00:00Z"
+}
+```
+
+Documentación de la API
+- Mantener OpenAPI/Swagger para que la API esté siempre documentada.
+- Archivo sugerido: /backend/docs/openapi.yaml o /backend/swagger.json
+
+---
+
+## 8. Frontend (breve)
+- Rutas principales: / (home), /menu, /order, /admin
+- Roles: las vistas y permisos se controlan por rol (admin/staff/client)
+- Comunicación con backend por fetch/axios. Autorización mediante Bearer token en encabezados.
+- Recomendación: separar frontend y backend en proyectos o paquetes independientes.
+
+---
+
+## 9. Autenticación y autorización
+- Autenticación: JWT con refresh tokens guardados en httpOnly cookies o almacenados en cliente (mejor usar cookies seguras).
+- Autorizar rutas según role:
+  - Admin: gestión completa
+  - Staff: ver/gestionar pedidos, mesas
+  - Client: crear pedidos, ver historial, reservar
+
+Buenas prácticas:
+- Hashear passwords con bcrypt (cost >= 10).
+- Limitar intentos de login.
+- Usar HTTPS en producción.
+
+---
+
+## 10. Tests, CI y calidad
+Tests sugeridos:
+- Unit tests para servicios/ lógica de negocio.
+- Integration tests para endpoints (ej. Jest + Supertest).
+- E2E tests (opcional) con Cypress.
+
+Ejemplo comandos:
+```bash
+npm run test
+npm run test:watch
+```
+
+CI (GitHub Actions) — flujo mínimo:
+- Ejecutar linters (ESLint / Prettier)
+- Ejecutar tests
+- Construir imagen Docker (opcional)
+- Publicar artefactos / desplegar a staging
+
+Ejemplo de job simple (GitHub Actions):
+- checkout
+- setup Node
+- npm install
+- npm test
+
+---
+
+## 11. Docker & despliegue
+
+Ejemplo docker-compose (esqueleto):
+```yaml
+version: "3.8"
+services:
+  db:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: restaurant
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db_data:/var/lib/postgresql/data
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+```
+
+Despliegue (opciones):
+- Docker container en VPS / Docker Swarm
+- Kubernetes (GKE / EKS / AKS)
+- Platform as a Service: Heroku, Render, Fly.io (ajustar configuración)
+- Usar CI para construir imágenes y desplegar a registry (Docker Hub, GitHub Packages, ECR)
+
+---
+
+## 12. Contribuir
+Guía rápida:
+1. Fork y crear rama feature/bugfix: git checkout -b feature/nombre-corto
+2. Mantener commits pequeños y claros.
+3. Ejecutar tests localmente antes de PR.
+4. Abrir Pull Request contra main/develop con descripción y pasos para reproducir.
+5. Incluir screenshots o logs si aplica.
+
+Requisitos para PR:
+- Tests que cubran la funcionalidad añadida o modificada.
+- Linter pasado (ESLint/Prettier).
+- Documentación actualizada si hay cambios en API o DB.
+
+Plantilla de issues y PRs (recomendado) en .github/ISSUE_TEMPLATE/ y PULL_REQUEST_TEMPLATE.md
+
+---
+
+## 13. Roadmap (sugerido)
+Prioridades para próximas iteraciones:
+- Autenticación social (Google, Apple)
+- Notificaciones en tiempo real (WebSockets)
+- Integración con pasarelas de pago
+- Módulo de facturación e informes
+- Multi-idioma (i18n)
+
+---
+
+## 14. Troubleshooting (problemas comunes)
+- "Error: connection refused" -> comprobar que PostgreSQL está arriba y variables de entorno DB correctas.
+- Migrations no detectadas -> revisar carpeta migrations y comando usado; verificar conexión a la DB.
+- Tokens inválidos -> revisar secrets y hora del servidor (timezone).
+
+Logs útiles:
+- backend logs (stdout/stderr)
+- docker logs <container>
+
+---
+
+## 15. Contacto y mantenimiento
+- Mantenedor principal: <nombre o usuario del repo>
+- Canales: Issues del repo (usar plantillas), PRs para cambios.
+- En caso de emergencia: crear issue con etiqueta "bug" y "high priority".
+
+---
+
+## 16. Licencia
+Añadir la licencia del proyecto (MIT, Apache-2.0, etc.). Archivo recomendado: LICENSE.md en la raíz del repo.
+
+---
+
+## Anexos — Ejemplos útiles
+
+Ejemplo de script para seed (Node):
+```js
+// scripts/seed.js (esquema genérico)
+const db = require('./models');
+async function seed() {
+  await db.sequelize.sync({ force: true });
+  await db.User.create({ name: 'Admin', email: 'admin@example.com', password: '...' , role: 'admin' });
+  // ...
+  console.log('Seed complete');
+  process.exit(0);
+}
+seed();
+```
+
+Checklist antes de lanzar a producción:
+- [ ] Tests con cobertura mínima
+- [ ] Revisiones de seguridad básicas (dependabot, npm audit)
+- [ ] Logs y métricas configuradas
+- [ ] Backups de DB automatizados
+- [ ] HTTPS y headers de seguridad (HSTS, CORS, CSP)
+
+---
+
+Si quieres, lo siguiente que puedo hacer:
+- Generar páginas individuales de la wiki a partir de esta Home: "API", "Arquitectura", "Despliegue", "Contribución".
+- Adaptar los comandos y ejemplos exactamente al stack del repo (por ejemplo: reemplazar comandos por pip/Flask/Django si usas Python).
+- Preparar un archivo de OpenAPI/Swagger inicial con los endpoints listados.
+- Crear plantillas de issues y PR para la carpeta .github.
+
+Dime cuál de estas tareas quieres que haga siguiente y la hago: crear las páginas adicionales en la wiki, adaptar la wiki al stack real del repo, o generar la documentación OpenAPI inicial.
