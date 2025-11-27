@@ -89,46 +89,7 @@ El repositorio está organizado en módulos que reflejan la separación de la ar
 
 ---
 
-## 5. Empezar (instalación y ejecución local)
-
-Requisitos
-- Git
-- Node.js >= 16 (si se usa Node)
-- PostgreSQL >= 12 (o la DB que use el proyecto)
-- Docker (opcional)
-
-Clonar el repositorio:
-```bash
-git clone https://github.com/alu0101132617/restaurant-system.git
-cd restaurant-system
-```
-
-Ejemplo: preparación del backend (Node.js)
-```bash
-cd backend
-cp .env.example .env
-# editar .env (DATABASE_URL, JWT_SECRET, etc.)
-npm install
-npm run migrate   # corre migraciones
-npm run seed      # (opcional) carga datos de prueba
-npm run dev       # arranca en modo desarrollo
-```
-
-Si usas Docker:
-```bash
-docker-compose up --build
-# o
-docker compose up --build
-```
-
-Variables de entorno típicas (ejemplo .env):
-```
-PORT=3000
-NODE_ENV=development
-DATABASE_URL=postgres://user:password@localhost:5432/restaurant_db
-JWT_SECRET=tu_secreto_largo
-JWT_EXPIRES_IN=1d
-```
+## 5. Empezar (Instalación y ejecución local) El proyecto utiliza **Docker Compose** para la base de datos y **Maven** para los servicios de Java. El script `launch-system.sh` automatiza la secuencia de inicio. ### Requisitos * **Java Development Kit (JDK):** Versión 17 o superior. * **Apache Maven:** Versión 3.x. * **Git** * **Docker** y **Docker Compose** (Herramienta principal para levantar la BBDD). ### Clonar el repositorio Ejecute el comando para obtener el código fuente: ```bash git clone https://github.com/alu0101132617/restaurant-system.git cd restaurant-system ``` ### Inicio Automatizado (Método Recomendado) Utilice el script lanzador para levantar y orquestar la Base de Datos, el Middleware y, opcionalmente, el Cliente. ```bash # Permite la ejecución del script chmod +x scripts/launch-system.sh # Ejecuta todo el proceso: BBDD, espera a MySQL, arranca Server, comprueba Health, lanza Front # (Nota: El script puede pedir 'sudo' para instalar Docker o docker-compose si no están) bash scripts/launch-system.sh ``` ℹ️ **Nota del Proceso:** Este script garantiza que el Middleware (Spring Boot) solo arranca después de verificar que el contenedor `restaurant-mysql` está listo para aceptar conexiones. El script también verifica la salud de la API en el endpoint `/api/health` antes de intentar lanzar la interfaz gráfica (UI). ### Ejecución Manual (Pasos Detallados) Para propósitos de depuración o desarrollo, puede lanzar cada componente individualmente: #### A. Iniciar Base de Datos (MySQL) ```bash docker compose up -d mysql # Espere 5-10 segundos para que MySQL se inicialice completamente. ``` #### B. Arrancar el Middleware (Backend) El servidor escuchará en: **http://localhost:8080** ```bash cd server mvn clean spring-boot:run ``` #### C. Arrancar el Cliente (Frontend Java Swing) El cliente se conecta al puerto 8080 de la máquina anfitriona. ```bash # Desde el directorio raíz del repositorio: mvn -Dexec.mainClass=es.ull.esit.app.JavaApplication2 exec:java ``` ### Variables de Entorno (Middleware) El servidor Spring Boot lee su configuración de la base de datos desde los archivos de propiedades, no desde un archivo `.env` tradicional. | Parámetro | Valor Típico | Ubicación | Descripción | |----------------------|--------------------------------------|--------------------------|--------------------------------------------------------------| | SERVER_PORT | 8080 | application.properties | Puerto de escucha de la API. | | DATABASE_URL | jdbc:mysql://mysql:3306/project3 | application.properties | URL interna de Docker para la BBDD. | | BASE_URL_CLIENTE | http://localhost:8080 | ApiClient.java | **IMPORTANTE:** URL utilizada por el Cliente Swing. |
 
 ---
 
