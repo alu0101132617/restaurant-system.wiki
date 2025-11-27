@@ -191,74 +191,37 @@ En este proyecto, las migraciones se gestionan mediante el archivo **`db/init.sq
 * **Comandos de migración típicos (No aplica):** No se utilizan herramientas como Flyway o Liquibase; la inicialización se realiza directamente a través de Docker y el archivo `init.sql`.
 ---
 
-## 7. API — Endpoints principales (ejemplos REST)
+## 7. API — Endpoints principales (Referencia REST)
 
-Autenticación
-- POST /api/auth/register
-- POST /api/auth/login
-- POST /api/auth/refresh
-- POST /api/auth/logout
+La API (Middleware Spring Boot) opera en `http://localhost:8080/api/` y gestiona las operaciones de inventario y autenticación de personal.
 
-Usuarios
-- GET /api/users (admin)
-- GET /api/users/:id
-- PUT /api/users/:id
-- DELETE /api/users/:id
+### Autenticación y Personal (Cajeros)
 
-Restaurantes / Sedes / Menús
-- GET /api/restaurants
-- POST /api/restaurants
-- GET /api/restaurants/:id
-- GET /api/restaurants/:id/menus
-- POST /api/restaurants/:id/menus
+| Recurso | Método | Descripción | Uso en el Cliente |
+| :--- | :--- | :--- | :--- |
+| `/api/login` | **POST** | Verifica la existencia del **Cajero** por nombre y gestiona el acceso. | `Login.java` |
+| `/api/cashiers` | `GET` / `POST` | **Administración** de las cuentas de Cajero (CRUD). | Sólo para la gestión interna de Administradores. |
+| `/api/cashiers/{id}` | `PUT` / `DELETE` | Actualizar o eliminar una cuenta de Cajero. | - |
 
-Menu items
-- GET /api/menu-items
-- POST /api/menu-items
-- PUT /api/menu-items/:id
-- DELETE /api/menu-items/:id
+### Gestión de Ítems (Productos del Menú)
 
-Mesas / Reservas / Pedidos
-- GET /api/branches/:branchId/tables
-- POST /api/branches/:branchId/reservations
-- POST /api/orders
-- GET /api/orders/:id
-- PATCH /api/orders/:id/status
+El sistema soporta un CRUD completo para las tres categorías principales del menú.
 
-Ejemplo: crear pedido (curl)
-```bash
-curl -X POST "http://localhost:3000/api/orders" \
-  -H "Authorization: Bearer <TOKEN>" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "userId": 10,
-    "tableId": 3,
-    "items": [
-      {"menuItemId": 5, "qty": 2},
-      {"menuItemId": 7, "qty": 1}
-    ]
-  }'
-```
+| Recurso | Método | Descripción | Uso Principal |
+| :--- | :--- | :--- | :--- |
+| `/api/drinks` | `GET` / `POST` | Obtener listado o crear una nueva Bebida. | `adminProducts.java` / `Frame1.java` |
+| `/api/drinks/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar una Bebida específica. | `adminProducts.java` |
+| `/api/appetizers` | `GET` / `POST` | Obtener listado o crear un nuevo Aperitivo. | `adminProducts.java` / `Frame1.java` |
+| `/api/appetizers/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar un Aperitivo específico. | `adminProducts.java` |
+| `/api/maincourses` | `GET` / `POST` | Obtener listado o crear un nuevo Plato Principal. | `adminProducts.java` / `Frame1.java` |
+| `/api/maincourses/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar un Plato Principal. | `adminProducts.java` |
 
-Respuesta esperada (ejemplo)
-```json
-{
-  "id": 123,
-  "userId": 10,
-  "status": "pending",
-  "total": 24.50,
-  "items": [
-    {"menuItemId": 5, "qty": 2, "price": 8.0},
-    {"menuItemId": 7, "qty": 1, "price": 8.5}
-  ],
-  "createdAt": "2025-11-26T10:00:00Z"
-}
-```
+### Documentación de la API
 
-Documentación de la API
-- Mantener OpenAPI/Swagger para que la API esté siempre documentada.
-- Archivo sugerido: /backend/docs/openapi.yaml o /backend/swagger.json
+La documentación se puede generar automáticamente utilizando las herramientas de Spring Boot:
 
+* **Herramienta Sugerida:** Mantener **OpenAPI/Swagger** para que la API esté siempre documentada.
+* **Archivo Sugerido:** Generar `backend/docs/openapi.yaml` o `backend/swagger.json`.
 ---
 
 ## 8. Frontend (breve)
