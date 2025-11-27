@@ -224,12 +224,36 @@ La documentación se puede generar automáticamente utilizando las herramientas 
 * **Archivo Sugerido:** Generar `backend/docs/openapi.yaml` o `backend/swagger.json`.
 ---
 
-## 8. Frontend (breve)
-- Rutas principales: / (home), /menu, /order, /admin
-- Roles: las vistas y permisos se controlan por rol (admin/staff/client)
-- Comunicación con backend por fetch/axios. Autorización mediante Bearer token en encabezados.
-- Recomendación: separar frontend y backend en proyectos o paquetes independientes.
+## ## 8. Frontend
 
+El *frontend* es una aplicación de escritorio desarrollada en **Java Swing** y está diseñado para ser ligero, con interfaces separadas por rol.
+
+### Estructura de Vistas (Pantallas)
+
+Las "rutas" en esta aplicación de escritorio están gestionadas mediante la visibilidad de ventanas (`JFrame`):
+
+* **Acceso:** `Login` (Punto de entrada).
+* **Principal:** `AdminLogin` / `Cashier` (Menú principal según el rol).
+* **Gestión:** `adminProducts` (Gestión de precios y artículos).
+* **Operación:** `Frame1` (Toma de pedidos / Menú).
+
+### Roles y Permisos
+
+Los permisos y la navegación están controlados por el rol de usuario autenticado:
+
+* **Admin:** Acceso a `adminProducts` (CRUD de precios) y `Frame1` (Menú).
+* **Cajero:** Acceso a `Frame1` (Menú) y `Info` (Acerca de).
+
+### Comunicación con el Backend
+
+* **Protocolo:** La comunicación se realiza mediante **HTTP/REST**.
+* **Mecanismo:** Se utiliza la clase **`ApiClient.java`** (basada en el `java.net.http.HttpClient`) para la comunicación.
+* **Datos:** Los datos se transfieren como **objetos tipados** (`Drink`, `Appetizer`) gracias a la serialización/deserialización de **Jackson**.
+* **Autorización:** (Pendiente de implementación segura). Actualmente, el cliente confía en la API tras la autenticación inicial.
+
+### Principio de Diseño
+
+La separación del *frontend* y el *backend* se logra mediante el uso de **módulos de Maven independientes** (`server` y `src`), cumpliendo con la recomendación de diseño.
 ---
 
 ## 9. Autenticación y autorización
