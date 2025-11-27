@@ -43,21 +43,24 @@ Proporciona:
 
 ---
 
-## 3. Stack tecnológico (ejemplo)
-A continuación se propone un stack común. Si el repo usa otro stack, actualiza esta sección.
+## 3. Stack tecnológico
+El proyecto está construido sobre una arquitectura orientada a servicios (middleware), utilizando el siguiente stack para el desarrollo y despliegue:
 
-- Backend: Node.js + Express (o NestJS)
-- ORM: Sequelize o TypeORM
-- Base de datos: PostgreSQL
-- Frontend: React (create-react-app / Vite) o Next.js
-- Autenticación: JWT + refresh tokens
-- Contenerización: Docker + docker-compose
-- CI: GitHub Actions
-- Tests: Jest + Supertest (backend), React Testing Library (frontend)
+- Middleware (Backend): Java con Spring Boot (Microframework)
+- API/Comunicación: RESTful API (JSON)
+- Serialización/Deserialización: Jackson (Mapeo de objetos)
+- Persistencia (ORM/Repository): Spring Data JPA (Hibernate)
+- Base de Datos: MySQL
+- Cliente (Frontend): Java Swing (Desktop GUI)
+- Construcción/Dependencias: Maven
+- Contenerización: Docker y Docker Compose
+- Tests/Calidad: JUnit 5 (Backend)
 
 ---
 
 ## 4. Estructura del repositorio (ejemplo)
+
+</body></html>
 - /backend — código del API
   - /src
     - /controllers
