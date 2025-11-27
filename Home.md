@@ -58,23 +58,34 @@ El proyecto está construido sobre una arquitectura orientada a servicios (middl
 
 ---
 
-## 4. Estructura del repositorio (ejemplo)
+## 4. Estructura del repositorio
 
-</body></html>
-- /backend — código del API
-  - /src
-    - /controllers
-    - /services
-    - /models
-    - /routes
-    - /migrations
-    - /tests
-- /frontend — aplicación cliente / panel administrativo
-- /docker — Dockerfiles / docker-compose.yml (opcional)
-- README.md
-- .github/workflows — CI
+El repositorio está organizado en módulos que reflejan la separación de la arquitectura (Cliente y Servidor), facilitando el desarrollo y la contenerización.
 
-(Ajusta según la estructura real del repo.)
+### Módulos Principales
+
+| Directorio | Contenido | Rol |
+| :--- | :--- | :--- |
+| **`server`** | Código fuente del **Middleware REST** (Spring Boot). | Capa de Lógica de Negocio y Persistencia. |
+| **`src`** | Código fuente de la **Aplicación Cliente** (Java Swing). | Capa de Presentación y `ApiClient`. |
+| **`db`** | `./db/init.sql` | Scripts de inicialización de la base de datos (DDL/DML). |
+| **`Docs`** | Diagramas y documentación profunda del proyecto. | Documentación técnica. |
+
+### Detalle del Módulo `server` (Middleware)
+
+| Subdirectorio | Contiene | Función |
+| :--- | :--- | :--- |
+| `server/src/.../controller` | `*Controller.java` | **Recibe** peticiones HTTP, gestiona el *routing* (`/api/*`). |
+| `server/src/.../middleware/model` | `*java` | **Modelos de Entidad** (DTOs) mapeados a la BBDD a través de JPA. |
+| `server/src/.../repo` | `*Repository.java` | **Capa de acceso a datos** (Spring Data JPA / Repositorios). |
+
+### Detalle del Módulo `src` (Cliente Java Swing)
+
+| Subdirectorio | Contiene | Función |
+| :--- | :--- | :--- |
+| `src/main/.../app` | `adminProducts.java`, `Login.java`, `Frame1.java` | **Lógica de la Interfaz de Usuario (UI)** y *Event Handling*. |
+| `src/main/.../middleware` | `ApiClient.java` | **Cliente HTTP** (comunicación RESTful con el servidor). |
+| `src/main/resources/ui` | Archivos `.form` y recursos gráficos. | Recursos de interfaz y diseño. |
 
 ---
 
