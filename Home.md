@@ -169,31 +169,26 @@ mvn -Dexec.mainClass=es.ull.esit.app.JavaApplication2 exec:java
 
 ## 6. Base de datos: modelo y migraciones
 
-Modelo de datos (resumen conceptual — tablas principales)
-- users: id, name, email, password_hash, role (admin/staff/client), created_at
-- restaurants: id, name, address, phone, timezone
-- branches (opcional): id, restaurant_id, name, address
-- menus: id, restaurant_id, name, active
-- menu_items: id, menu_id, name, description, price, available
-- tables: id, branch_id, name/number, seats
-- reservations: id, table_id, user_id, party_size, start_time, status
-- orders: id, user_id, table_id (opcional), status, total, created_at
-- order_items: id, order_id, menu_item_id, qty, price
+El acceso a la base de datos se gestiona a través de **Spring Data JPA** (Hibernate), eliminando la necesidad de escribir *queries* SQL directas en el código del servidor.
 
-ERD simplificado (texto)
-Users —< Orders >— OrderItems >— MenuItems
-Restaurants —< Menus —< MenuItems
-Branches —< Tables —< Reservations
+### Modelo de Entidades (Actual)
 
-Migraciones
-- Mantener migraciones versionadas (Sequelize-cli, TypeORM migrations, Flyway, etc.)
-- Comandos típicos:
-```bash
-# Sequelize
-npx sequelize db:migrate
-npx sequelize db:seed:all
-```
+El modelo actual se centra en el inventario y la autenticación básica del personal. Las entidades se mapean a tablas en **MySQL**.
 
+| Entidad (JPA Model) | Campos Clave | Rol |
+| :--- | :--- | :--- |
+| **`Drink`** | `drinksId`, `itemDrinks`, `drinksPrice` | Inventario de Bebidas. |
+| **`Appetizer`** | `appetizersId`, `itemAppetizers`, `appetizersPrice` | Inventario de Aperitivos. |
+| **`MainCourse`** | `mainCourseId`, `itemMainCourse`, `mainCoursePrice` | Inventario de Platos Principales. |
+| **`Cashier`** | `id`, `name` | Autenticación del personal (Cajeros). |
+
+### Migraciones y Esquema
+
+En este proyecto, las migraciones se gestionan mediante el archivo **`db/init.sql`** ejecutado por Docker Compose, que define el esquema inicial (DDL) y posiblemente datos semilla (DML).
+
+* **Proveedor:** MySQL
+* **Archivos:** El esquema y los datos iniciales se definen en el script `db/init.sql`.
+* **Comandos de migración típicos (No aplica):** No se utilizan herramientas como Flyway o Liquibase; la inicialización se realiza directamente a través de Docker y el archivo `init.sql`.
 ---
 
 ## 7. API — Endpoints principales (ejemplos REST)
