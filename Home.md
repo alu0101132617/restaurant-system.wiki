@@ -24,13 +24,13 @@ Bienvenido/a a la primera versión en profundidad de la wiki del proyecto "resta
 ---
 
 ## 1. Resumen del proyecto
-Restaurant System es una aplicación para gestionar operaciones de un restaurante: gestión de restaurantes/sucursales, cartas (menús), pedidos, mesas/reservas y usuarios (clientes y personal). Proporciona:
-- API REST (o GraphQL) para la lógica de negocio.
-- Panel de administración para el personal del restaurante.
-- Interfaz cliente para realizar pedidos y reservas.
-- Integración con pasarelas de pago (opcional).
+Restaurant System es una aplicación diseñada para gestionar las operaciones esenciales de un restaurante, centrándose en la gestión de cartas (menús), precios, y usuarios (personal). El proyecto se ha migrado a una arquitectura moderna de 3-Capas, lo que garantiza la seguridad y la escalabilidad.
 
-Este documento documenta el diseño, cómo levantar el entorno, endpoints principales y prácticas para contribuir.
+Proporciona:
+
+- Middleware RESTful (Spring Boot): Maneja la lógica de negocio y el acceso seguro a la base de datos (gestión de precios, artículos y usuarios).
+- Cliente de Escritorio (Java Swing): Una interfaz de usuario para el Cajero y el Administrador, utilizada para la toma de pedidos y la actualización de precios.
+- Integración Jackson: Para la comunicación eficiente y tipada entre el cliente y el servidor mediante JSON.
 
 ---
 
