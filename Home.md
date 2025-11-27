@@ -159,14 +159,11 @@ mvn -Dexec.mainClass=es.ull.esit.app.JavaApplication2 exec:java
 
 ### Variables de Entorno (Middleware)
 
-| **Parámetro** | **Valor Típico** | **Ubicación** | **Descripción** |
-| --- | --- | --- | --- |
-| **SERVER_PORT** | 8080 | `application.properties` | Puerto de escucha de 
-la API |
-| **DATABASE_URL** | jdbc:mysql://mysql:3306/project3 | 
-`application.properties` | URL interna de Docker para la BBDD |
-| **BASE_URL_CLIENTE** | http://localhost:8080 | `ApiClient.java` | 
-IMPORTANTE: URL utilizada por el Cliente Swing |
+| Parámetro | Valor Típico | Ubicación | Descripción |
+| :--- | :--- | :--- | :--- |
+| `SERVER_PORT` | `8080` | `application.properties` | Puerto de escucha de la API. |
+| `DATABASE_URL` | `jdbc:mysql://mysql:3306/project3` | `application.properties` | URL interna de Docker para la BBDD. |
+| **`BASE_URL_CLIENTE`** | `http://localhost:8080` | `ApiClient.java` | **IMPORTANTE:** URL utilizada por el Cliente Swing para conectar. |
 
 ---
 
