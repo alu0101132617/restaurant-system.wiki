@@ -224,7 +224,7 @@ La documentación se puede generar automáticamente utilizando las herramientas 
 * **Archivo Sugerido:** Generar `backend/docs/openapi.yaml` o `backend/swagger.json`.
 ---
 
-## ## 8. Frontend
+## 8. Frontend
 
 El *frontend* es una aplicación de escritorio desarrollada en **Java Swing** y está diseñado para ser ligero, con interfaces separadas por rol.
 
@@ -254,6 +254,7 @@ Los permisos y la navegación están controlados por el rol de usuario autentica
 ### Principio de Diseño
 
 La separación del *frontend* y el *backend* se logra mediante el uso de **módulos de Maven independientes** (`server` y `src`), cumpliendo con la recomendación de diseño.
+
 ---
 
 ## 9. Autenticación y autorización
