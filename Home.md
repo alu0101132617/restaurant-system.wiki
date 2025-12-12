@@ -274,8 +274,7 @@ Buenas prácticas:
 ## 10. Tests, CI y calidad
 Tests sugeridos:
 - Unit tests para servicios/ lógica de negocio.
-- Integration tests para endpoints (ej. Jest + Supertest).
-- E2E tests (opcional) con Cypress.
+- Integration tests para endpoints.
 
 Ejemplo comandos:
 ```bash
