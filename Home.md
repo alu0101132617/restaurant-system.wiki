@@ -24,19 +24,16 @@ Bienvenido/a a la wiki del proyecto "restaurant-system"
 ---
 
 ## 1. Resumen del proyecto
-Restaurant System es una aplicación diseñada para gestionar las operaciones esenciales de un restaurante, centrándose en la gestión de cartas (menús), precios, y usuarios (personal). El proyecto se ha migrado a una arquitectura moderna de 3-capas, lo que garantiza la seguridad y la escalabilidad.
-
-Proporciona:
-
-- Middleware RESTful (Spring Boot): Maneja la lógica de negocio y el acceso seguro a la base de datos (gestión de precios, artículos y usuarios).
-- Cliente de escritorio (Java Swing): Una interfaz de usuario para el Cajero y el Administrador, utilizada para la toma de pedidos y la actualización de precios.
-- Integración Jackson: Para la comunicación eficiente y tipada entre el cliente y el servidor mediante JSON.
+Restaurant System es una aplicación diseñada para gestionar las operaciones esenciales de un restaurante, centrándose en la gestión de cartas (menús), precios, y autenticación de usuarios (personal). El proyecto está constituido bajo una arquitectura moderna de 3-capas, lo que garantiza la seguridad y la escalabilidad. Proporciona:
+- **Middleware RESTful (Spring Boot):** Maneja la lógica de negocio y el acceso seguro a la base de datos (gestión de precios, artículos y usuarios).
+- **Cliente de escritorio (Java Swing):** Una interfaz de usuario para los cajeros del restaurante, utilizada para la actualización de precio, la toma de pedidos y la generación de facturas. 
+- **Integración Jackson:** Para la comunicación eficiente y tipada entre el cliente y el servidor mediante JSON.
 
 ---
 
-## 2. Objetivos y alcance
-- MVC: CRUD para restaurantes, personal 
-- Roles: Admin, staff (cajero).
+## 2. Alcance
+- Modelo Vista Controlador (MVC): CRUD para restaurantes, personal 
+- Roles: 
 - Histórico de pedidos y facturación básica.
 ---
 
