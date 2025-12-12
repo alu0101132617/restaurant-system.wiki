@@ -1,6 +1,6 @@
-# Restaurant System — Wiki (Primera versión, en profundidad)
+# Restaurant System — Wiki
 
-Bienvenido/a a la primera versión en profundidad de la wiki del proyecto "restaurant-system". He preparado una página Home completa que cubre la visión general, cómo empezar, arquitectura, modelo de datos, API/Endpoints comunes, despliegue, pruebas, contribución y más. Si tu proyecto usa un stack distinto al ejemplo, dímelo y adapto esta wiki a las herramientas y comandos reales del repositorio. A continuación encontrarás la versión propuesta para la Home de la wiki.
+Bienvenido/a a la wiki del proyecto "restaurant-system"
 
 ---
 
@@ -323,9 +323,11 @@ Logs útiles:
 
 ---
 
-## 14. Contacto y mantenimiento
+## 14. Contacto y mantenimiento.
+
 El mantenimiento del proyecto se gestiona a través de los Issues del repositorio y los Pull Requests.
 La licencia debe definirse en el archivo LICENSE.md situado en la raíz.
+
 ---
 
 ## 16. Licencia
