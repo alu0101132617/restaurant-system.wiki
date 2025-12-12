@@ -258,92 +258,50 @@ La separación del *frontend* y el *backend* se logra mediante el uso de **módu
 ---
 
 ## 9. Autenticación y autorización
-- Autenticación: JWT con refresh tokens guardados en httpOnly cookies o almacenados en cliente (mejor usar cookies seguras).
-- Autorizar rutas según role:
-  - Admin: gestión completa
-  - Staff: ver/gestionar pedidos, mesas
-  - Client: crear pedidos, ver historial, reservar
+El sistema implementa autenticación básica basada en validación de usuario. La autorización se gestiona a partir del rol asociado.
 
-Buenas prácticas:
-- Hashear passwords con bcrypt (cost >= 10).
-- Limitar intentos de login.
-- Usar HTTPS en producción.
+Buenas prácticas asociadas al proyecto:
+
+Almacenamiento seguro de credenciales.
+
+Uso de HTTPS en despliegues productivos.
 
 ---
 
 ## 10. Tests, CI y calidad
-Tests sugeridos:
-- Unit tests para servicios/ lógica de negocio.
-- Integration tests para endpoints.
 
-Ejemplo comandos:
-```bash
-npm run test
-npm run test:watch
-```
+El backend incorpora JUnit 5 para pruebas unitarias e integradas.
+Los tests cubren la lógica de negocio y los repositorios.
 
-CI (GitHub Actions) — flujo mínimo:
-- Ejecutar linters (ESLint / Prettier)
-- Ejecutar tests
-- Construir imagen Docker (opcional)
-- Publicar artefactos / desplegar a staging
-
-Ejemplo de job simple (GitHub Actions):
-- checkout
-- setup Node
-- npm install
-- npm test
+Repositorios, controladores y servicios son susceptibles de ser evaluados mediante entornos de prueba basados en Spring Boot Test.
 
 ---
 
 ## 11. Docker & despliegue
 
-Ejemplo docker-compose (esqueleto):
-```yaml
-version: "3.8"
-services:
-  db:
-    image: postgres:14
-    environment:
-      POSTGRES_DB: restaurant
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-    volumes:
-      - db_data:/var/lib/postgresql/data
-  backend:
-    build: ./backend
-    env_file:
-      - ./backend/.env
-    ports:
-      - "3000:3000"
-    depends_on:
-      - db
-  frontend:
-    build: ./frontend
-    ports:
-      - "5173:5173"
-    depends_on:
-      - backend
+El proyecto integra un docker-compose.yml orientado a levantar MySQL y dar soporte al script de arranque.
 
-volumes:
-  db_data:
-```
+El despliegue habitual se realiza mediante:
 
-Despliegue (opciones):
-- Docker container en VPS / Docker Swarm
-- Kubernetes (GKE / EKS / AKS)
-- Platform as a Service: Heroku, Render, Fly.io (ajustar configuración)
-- Usar CI para construir imágenes y desplegar a registry (Docker Hub, GitHub Packages, ECR)
+Contenedores Docker para la base de datos.
+
+Ejecución directa del servidor y cliente desde Maven.
 
 ---
 
 ## 12. Contribuir
-Guía rápida:
-1. Fork y crear rama feature/bugfix: git checkout -b feature/nombre-corto
-2. Mantener commits pequeños y claros.
-3. Ejecutar tests localmente antes de PR.
-4. Abrir Pull Request contra main/develop con descripción y pasos para reproducir.
-5. Incluir screenshots o logs si aplica.
+
+Procedimiento estándar:
+
+Crear rama dedicada con git checkout -b feature/<nombre>.
+
+Mantener commits acotados y descriptivos.
+
+Ejecutar pruebas antes de abrir un Pull Request.
+
+Incluir documentación actualizada cuando sea pertinente.
+
+Los PR deben mantener criterios consistentes de calidad y claridad
 
 Requisitos para PR:
 - Tests que cubran la funcionalidad añadida o modificada.
@@ -354,17 +312,7 @@ Plantilla de issues y PRs (recomendado) en .github/ISSUE_TEMPLATE/ y PULL_REQUES
 
 ---
 
-## 13. Roadmap (sugerido)
-Prioridades para próximas iteraciones:
-- Autenticación social (Google, Apple)
-- Notificaciones en tiempo real (WebSockets)
-- Integración con pasarelas de pago
-- Módulo de facturación e informes
-- Multi-idioma (i18n)
-
----
-
-## 14. Troubleshooting (problemas comunes)
+## 13. Troubleshooting (problemas comunes)
 - "Error: connection refused" -> comprobar que PostgreSQL está arriba y variables de entorno DB correctas.
 - Migrations no detectadas -> revisar carpeta migrations y comando usado; verificar conexión a la DB.
 - Tokens inválidos -> revisar secrets y hora del servidor (timezone).
@@ -375,39 +323,12 @@ Logs útiles:
 
 ---
 
-## 15. Contacto y mantenimiento
-- Mantenedor principal: <nombre o usuario del repo>
-- Canales: Issues del repo (usar plantillas), PRs para cambios.
-- En caso de emergencia: crear issue con etiqueta "bug" y "high priority".
-
+## 14. Contacto y mantenimiento
+El mantenimiento del proyecto se gestiona a través de los Issues del repositorio y los Pull Requests.
+La licencia debe definirse en el archivo LICENSE.md situado en la raíz.
 ---
 
 ## 16. Licencia
 Añadir la licencia del proyecto (MIT, Apache-2.0, etc.). Archivo recomendado: LICENSE.md en la raíz del repo.
-
----
-
-## Anexos — Ejemplos útiles
-
-Ejemplo de script para seed (Node):
-```js
-// scripts/seed.js (esquema genérico)
-const db = require('./models');
-async function seed() {
-  await db.sequelize.sync({ force: true });
-  await db.User.create({ name: 'Admin', email: 'admin@example.com', password: '...' , role: 'admin' });
-  // ...
-  console.log('Seed complete');
-  process.exit(0);
-}
-seed();
-```
-
-Checklist antes de lanzar a producción:
-- [ ] Tests con cobertura mínima
-- [ ] Revisiones de seguridad básicas (dependabot, npm audit)
-- [ ] Logs y métricas configuradas
-- [ ] Backups de DB automatizados
-- [ ] HTTPS y headers de seguridad (HSTS, CORS, CSP)
 
 ---
