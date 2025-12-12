@@ -330,7 +330,7 @@ La licencia debe definirse en el archivo LICENSE.md situado en la raíz.
 
 ---
 
-## 16. Licencia
+## 15. Licencia
 Añadir la licencia del proyecto (MIT, Apache-2.0, etc.). Archivo recomendado: LICENSE.md en la raíz del repo.
 
 ---
