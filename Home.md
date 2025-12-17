@@ -1,330 +1,294 @@
 # Restaurant System — Wiki
 
-Bienvenido/a a la wiki del proyecto "restaurant-system"
+Bienvenido/a/e a la wiki del proyecto **Restaurant System**.
 
 ---
 
 ## Índice
-- Resumen del proyecto
-- Objetivos y alcance
-- Stack tecnológico (ejemplo)
-- Estructura del repositorio
-- Empezar (instalación y ejecución local)
-- Base de datos: modelo y migraciones
-- API (endpoints principales y ejemplos)
-- Frontend (si aplica)
-- Autenticación y autorización
-- Tests, CI y calidad
-- Docker & despliegue
-- Contribuir
-- Roadmap
-- Solución de problemas (Troubleshooting)
-- Contacto y licencias
+1. Resumen del proyecto  
+2. Objetivos y alcance  
+3. Stack tecnológico  
+4. Estructura del repositorio  
+5. Instalación y ejecución local  
+6. Base de datos: modelo y migraciones  
+7. API — Endpoints principales  
+8. Frontend (Cliente de escritorio)  
+9. Autenticación y autorización  
+10. Tests, CI y calidad  
+11. Docker y despliegue  
+12. Contribuir  
+13. Troubleshooting  
+14. Contacto y mantenimiento  
+15. Licencia  
 
 ---
 
 ## 1. Resumen del proyecto
-Restaurant System es una aplicación diseñada para gestionar las operaciones esenciales de un restaurante, centrándose en la gestión de cartas (menús), precios, y autenticación de usuarios (personal). El proyecto está constituido bajo una arquitectura moderna de 3-capas, lo que garantiza la seguridad y la escalabilidad. Proporciona:
-- **Middleware RESTful (Spring Boot):** Maneja la lógica de negocio y el acceso seguro a la base de datos (gestión de precios, artículos y usuarios).
-- **Cliente de escritorio (Java Swing):** Una interfaz de usuario para los cajeros del restaurante, utilizada para la actualización de precio, la toma de pedidos y la generación de facturas. 
-- **Integración Jackson:** Para la comunicación eficiente y tipada entre el cliente y el servidor mediante JSON.
+
+**Restaurant System** es una aplicación diseñada para gestionar las operaciones esenciales de un restaurante, centrándose principalmente en:
+- Gestión de la carta: actualización de productos (bebidas, aperitivos y platos principales) y precios.
+- Autenticación básica del personal (cajeros / administradores).
+- Toma de pedidos y facturación básica (generación de cuentas y recibos).
+
+El proyecto sigue una **arquitectura de tres capas**, lo que favorece la escalabilidad, el mantenimiento y la separación de responsabilidades:
+
+- **Middleware REST (Spring Boot)**  
+  Gestiona la lógica de negocio, la persistencia y el acceso seguro a la base de datos.
+
+- **Cliente de escritorio (Java Swing)**  
+  Proporciona una interfaz gráfica destinada al personal del restaurante para la gestión de productos y la operación diaria.
+
+- **Comunicación JSON (Jackson)**  
+  Permite la serialización y deserialización de objetos entre cliente y servidor mediante una API RESTful.
 
 ---
 
-## 2. Alcance
-- Modelo Vista Controlador (MVC): CRUD para restaurantes, personal 
-- Roles: 
-- Histórico de pedidos y facturación básica.
+## 2. Objetivos y alcance
+
+### Alcance funcional actual
+- Arquitectura basada en **MVC**.
+- CRUD completo para:
+  - Bebidas
+  - Aperitivos
+  - Platos principales
+  - Cajeros
+- Autenticación de usuarios.
+- Gestión básica de precios y productos.
+- Interfaz gráfica sencilla separada por roles.
+- Base de datos relacional.
+- Cobro de cuentas y expedición de recibos.
+
+### Fuera de alcance (actualmente)
+- Gestión avanzada de pedidos y control de stock.
+- Roles y permisos avanzados.
+- Seguridad basada en tokens (JWT, OAuth).
+- Despliegue productivo en la nube.
+- Histórico de facturación.
 ---
 
 ## 3. Stack tecnológico
-El proyecto está construido sobre una arquitectura orientada a servicios (middleware), utilizando el siguiente stack para el desarrollo y despliegue:
+El proyecto se apoya en una arquitectura orientada a servicios con el siguiente stack:
+### Backend (Middleware)
+- Lenguaje: Java
+- Framework: Spring Boot
+- API: RESTful (JSON)
+- ORM: Spring Data JPA (Hibernate)
+- Base de datos: MySQL
+- Serialización: Jackson
+- Build: Maven
+- Tests: JUnit 5
 
-- Middleware (Backend): Java con Spring Boot (Microframework)
-- API/Comunicación: RESTful API (JSON)
-- Serialización/Deserialización: Jackson (Mapeo de objetos)
-- Persistencia (ORM/Repository): Spring Data JPA (Hibernate)
-- Base de Datos: MySQL
-- Cliente (Frontend): Java Swing (Desktop GUI)
-- Construcción/Dependencias: Maven
-- Contenerización: Docker y Docker Compose
-- Tests/Calidad: JUnit 5 (Backend)
+### Frontend
+- Tipo: Aplicación de escritorio
+- Tecnología: Java Swing
+
+### Infraestructura
+- Contenedores: Docker
+- Orquestación local: Docker Compose
 
 ---
 
 ## 4. Estructura del repositorio
+La organización del repositorio refleja la separación entre cliente y servidor.
 
-El repositorio está organizado en módulos que reflejan la separación de la arquitectura (Cliente y Servidor), facilitando el desarrollo y la contenerización.
+### Módulos principales
 
-### Módulos Principales
-
-| Directorio | Contenido | Rol |
-| :--- | :--- | :--- |
-| **`server`** | Código fuente del **Middleware REST** (Spring Boot). | Capa de Lógica de Negocio y Persistencia. |
-| **`src`** | Código fuente de la **Aplicación Cliente** (Java Swing). | Capa de Presentación y `ApiClient`. |
-| **`db`** | `./db/init.sql` | Scripts de inicialización de la base de datos (DDL/DML). |
-| **`Docs`** | Diagramas y documentación profunda del proyecto. | Documentación técnica. |
-
-### Detalle del Módulo `server` (Middleware)
-
-| Subdirectorio | Contiene | Función |
-| :--- | :--- | :--- |
-| `server/src/.../controller` | `*Controller.java` | **Recibe** peticiones HTTP, gestiona el *routing* (`/api/*`). |
-| `server/src/.../middleware/model` | `*java` | **Modelos de Entidad** (DTOs) mapeados a la BBDD a través de JPA. |
-| `server/src/.../repo` | `*Repository.java` | **Capa de acceso a datos** (Spring Data JPA / Repositorios). |
-
-### Detalle del Módulo `src` (Cliente Java Swing)
-
-| Subdirectorio | Contiene | Función |
-| :--- | :--- | :--- |
-| `src/main/.../app` | `adminProducts.java`, `Login.java`, `Frame1.java` | **Lógica de la Interfaz de Usuario (UI)** y *Event Handling*. |
-| `src/main/.../middleware` | `ApiClient.java` | **Cliente HTTP** (comunicación RESTful con el servidor). |
-| `src/main/resources/ui` | Archivos `.form` y recursos gráficos. | Recursos de interfaz y diseño. |
+| Directorio | Contenido | Función |
+|----------|----------|--------|
+| `server` | Middleware REST (Spring Boot) | Lógica de negocio y persistencia |
+| `src` | Cliente Java Swing | Interfaz gráfica y cliente HTTP |
+| `db` | `init.sql` | Inicialización de la base de datos |
+| `Docs` | Diagramas y documentación | Documentación técnica |
 
 ---
 
-## 5. Empezar (Instalación y ejecución local)
+### Módulo `server` (Backend)
 
-El proyecto utiliza **Docker Compose** para la base de datos y **Maven** 
-para los servicios de Java. El script `launch-system.sh` automatiza la 
-secuencia de inicio.
+| Subdirectorio | Función |
+|--------------|--------|
+| `controller` | Controladores REST (`/api/*`) |
+| `model` | Entidades JPA |
+| `repo` | Repositorios Spring Data |
+
+---
+
+### Módulo `src` (Cliente)
+
+| Subdirectorio | Función |
+|--------------|--------|
+| `app` | Lógica de UI y control de eventos |
+| `middleware` | Cliente HTTP (`ApiClient`) |
+| `resources/ui` | Formularios y recursos gráficos |
+
+---
+
+## 5. Instalación y ejecución local
+
+El proyecto utiliza **Docker Compose** para la base de datos y **Maven** para los servicios Java.
 
 ### Requisitos
+- JDK 17 o superior
+- Maven 3.x
+- Git
+- Docker y Docker Compose
 
-* **Java Development Kit (JDK):** Versión 17 o superior.
-* **Apache Maven:** Versión 3.x.
-* **Git**
-* **Docker** y **Docker Compose** (Herramienta principal para levantar la 
-BBDD).
+---
 
 ### Clonar el repositorio
-
-Ejecute el comando para obtener el código fuente:
 ```bash
 git clone https://github.com/alu0101132617/restaurant-system.git
 cd restaurant-system
-```
-
-### Inicio Automatizado (Método Recomendado)
-
-Utilice el script lanzador para levantar y orquestar la Base de Datos, el 
-Middleware y, opcionalmente, el Cliente:
-```bash
-# Permite la ejecución del script
-chmod +x scripts/launch-system.sh
-
-# Ejecuta todo el proceso: BBDD, espera a MySQL, arranca Server, comprueba 
-Health, lanza Front
-# (Nota: El script puede pedir 'sudo' para instalar Docker o 
-docker-compose si no están)
-bash scripts/launch-system.sh
-```
-
-ℹ️ **Nota del Proceso:** Este script garantiza que el Middleware (Spring 
-Boot) solo arranca después de verificar que el contenedor 
-`restaurant-mysql` está listo para aceptar conexiones. El script también 
-verifica la salud de la API en el endpoint `/api/health` antes de intentar 
-lanzar la interfaz gráfica (UI).
-
-### Ejecución Manual (Pasos Detallados)
-
-Para propósitos de depuración o desarrollo, puede lanzar cada componente 
-individualmente:
-
-#### A. Iniciar Base de Datos (MySQL)
-```bash
-docker compose up -d mysql
-# Espere 5-10 segundos para que MySQL se inicialice completamente.
-```
-
-#### B. Arrancar el Middleware (Backend)
-El servidor escuchará en: **http://localhost:8080**
-```bash
-cd server
-mvn clean spring-boot:run
-```
-
-#### C. Arrancar el Cliente (Frontend Java Swing)
-El cliente se conecta al puerto 8080 de la máquina anfitriona.
-```bash
-# Desde el directorio raíz del repositorio:
-mvn -Dexec.mainClass=es.ull.esit.app.JavaApplication2 exec:java
-```
-
-### Variables de Entorno (Middleware)
-
-| Parámetro | Valor Típico | Ubicación | Descripción |
-| :--- | :--- | :--- | :--- |
-| `SERVER_PORT` | `8080` | `application.properties` | Puerto de escucha de la API. |
-| `DATABASE_URL` | `jdbc:mysql://mysql:3306/project3` | `application.properties` | URL interna de Docker para la BBDD. |
-| **`BASE_URL_CLIENTE`** | `http://localhost:8080` | `ApiClient.java` | **IMPORTANTE:** URL utilizada por el Cliente Swing para conectar. |
-
----
 
 ## 6. Base de datos: modelo y migraciones
 
-El acceso a la base de datos se gestiona a través de **Spring Data JPA** (Hibernate), eliminando la necesidad de escribir *queries* SQL directas en el código del servidor.
+La persistencia de datos se gestiona mediante **Spring Data JPA** (Hibernate) sobre una base de datos **MySQL**, evitando la necesidad de escribir consultas SQL directamente en el código del backend.
 
-### Modelo de Entidades (Actual)
+### Modelo de entidades
 
-El modelo actual se centra en el inventario y la autenticación básica del personal. Las entidades se mapean a tablas en **MySQL**.
+El modelo actual está orientado a la gestión del menú y a la autenticación básica del personal del restaurante.
 
-| Entidad (JPA Model) | Campos Clave | Rol |
-| :--- | :--- | :--- |
-| **`Drink`** | `drinksId`, `itemDrinks`, `drinksPrice` | Inventario de Bebidas. |
-| **`Appetizer`** | `appetizersId`, `itemAppetizers`, `appetizersPrice` | Inventario de Aperitivos. |
-| **`MainCourse`** | `mainCourseId`, `itemMainCourse`, `mainCoursePrice` | Inventario de Platos Principales. |
-| **`Cashier`** | `id`, `name` | Autenticación del personal (Cajeros). |
+| Entidad | Campos principales | Descripción |
+|-------|------------------|-------------|
+| `Drink` | `drinksId`, `itemDrinks`, `drinksPrice` | Representa las bebidas disponibles en la carta |
+| `Appetizer` | `appetizersId`, `itemAppetizers`, `appetizersPrice` | Representa los aperitivos |
+| `MainCourse` | `mainCourseId`, `itemMainCourse`, `mainCoursePrice` | Representa los platos principales |
+| `Cashier` | `id`, `name` | Representa al personal (cajeros / administradores) |
 
-### Migraciones y Esquema
+### Migraciones y esquema
 
-En este proyecto, las migraciones se gestionan mediante el archivo **`db/init.sql`** ejecutado por Docker Compose, que define el esquema inicial (DDL) y posiblemente datos semilla (DML).
+- La inicialización de la base de datos se realiza mediante el archivo `db/init.sql`
+- Dicho archivo define:
+  - La estructura inicial de las tablas (DDL)
+  - Datos de ejemplo o datos semilla (DML), si aplica
+- No se utilizan herramientas de versionado de esquema como Flyway o Liquibase
+- La ejecución del script se realiza automáticamente al levantar el contenedor MySQL con Docker Compose
 
-* **Proveedor:** MySQL
-* **Archivos:** El esquema y los datos iniciales se definen en el script `db/init.sql`.
-* **Comandos de migración típicos (No aplica):** No se utilizan herramientas como Flyway o Liquibase; la inicialización se realiza directamente a través de Docker y el archivo `init.sql`.
 ---
 
-## 7. API — Endpoints principales (Referencia REST)
+## 7. API — Endpoints principales
 
-La API (Middleware Spring Boot) opera en `http://localhost:8080/api/` y gestiona las operaciones de inventario y autenticación de personal.
+La API REST está implementada con **Spring Boot** y se expone en la siguiente URL base:
+http://localhost:8080/api
 
-### Autenticación y Personal (Cajeros)
 
-| Recurso | Método | Descripción | Uso en el Cliente |
-| :--- | :--- | :--- | :--- |
-| `/api/login` | **POST** | Verifica la existencia del **Cajero** por nombre y gestiona el acceso. | `Login.java` |
-| `/api/cashiers` | `GET` / `POST` | **Administración** de las cuentas de Cajero (CRUD). | Sólo para la gestión interna de Administradores. |
-| `/api/cashiers/{id}` | `PUT` / `DELETE` | Actualizar o eliminar una cuenta de Cajero. | - |
+### Autenticación y personal
 
-### Gestión de Ítems (Productos del Menú)
+| Endpoint | Método | Descripción |
+|--------|--------|------------|
+| `/login` | POST | Autenticación básica de cajeros mediante nombre |
+| `/cashiers` | GET, POST | Listado y creación de cuentas de cajero |
+| `/cashiers/{id}` | PUT, DELETE | Actualización o eliminación de un cajero |
 
-El sistema soporta un CRUD completo para las tres categorías principales del menú.
+### Gestión de productos (menú)
 
-| Recurso | Método | Descripción | Uso Principal |
-| :--- | :--- | :--- | :--- |
-| `/api/drinks` | `GET` / `POST` | Obtener listado o crear una nueva Bebida. | `adminProducts.java` / `Frame1.java` |
-| `/api/drinks/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar una Bebida específica. | `adminProducts.java` |
-| `/api/appetizers` | `GET` / `POST` | Obtener listado o crear un nuevo Aperitivo. | `adminProducts.java` / `Frame1.java` |
-| `/api/appetizers/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar un Aperitivo específico. | `adminProducts.java` |
-| `/api/maincourses` | `GET` / `POST` | Obtener listado o crear un nuevo Plato Principal. | `adminProducts.java` / `Frame1.java` |
-| `/api/maincourses/{id}` | `GET` / `PUT` / `DELETE` | Leer, actualizar o eliminar un Plato Principal. | `adminProducts.java` |
+CRUD completo para cada tipo de producto:
 
-### Documentación de la API
+- Bebidas: `/drinks`
+- Aperitivos: `/appetizers`
+- Platos principales: `/maincourses`
 
-La documentación se puede generar automáticamente utilizando las herramientas de Spring Boot:
+Cada recurso admite los métodos:
+- `GET` (listar u obtener por ID)
+- `POST` (crear)
+- `PUT` (actualizar)
+- `DELETE` (eliminar)
 
-* **Herramienta Sugerida:** Mantener **OpenAPI/Swagger** para que la API esté siempre documentada.
-* **Archivo Sugerido:** Generar `backend/docs/openapi.yaml` o `backend/swagger.json`.
 ---
 
-## 8. Frontend
+## 8. Frontend (Cliente de escritorio)
 
-El *frontend* es una aplicación de escritorio desarrollada en **Java Swing** y está diseñado para ser ligero, con interfaces separadas por rol.
+El frontend es una aplicación de escritorio desarrollada en **Java Swing**, diseñada para ser ligera y fácil de usar por el personal del restaurante.
 
-### Estructura de Vistas (Pantallas)
+### Pantallas principales
 
-Las "rutas" en esta aplicación de escritorio están gestionadas mediante la visibilidad de ventanas (`JFrame`):
+- `Login`: pantalla de acceso
+- `Frame1`: menú principal y toma de pedidos
+- `adminProducts`: gestión de artículos y precios
 
-* **Acceso:** `Login` (Punto de entrada).
-* **Principal:** `AdminLogin` / `Cashier` (Menú principal según el rol).
-* **Gestión:** `adminProducts` (Gestión de precios y artículos).
-* **Operación:** `Frame1` (Toma de pedidos / Menú).
+### Comunicación con el backend
 
-### Roles y Permisos
-
-Los permisos y la navegación están controlados por el rol de usuario autenticado:
-
-* **Admin:** Acceso a `adminProducts` (CRUD de precios) y `Frame1` (Menú).
-* **Cajero:** Acceso a `Frame1` (Menú) y `Info` (Acerca de).
-
-### Comunicación con el Backend
-
-* **Protocolo:** La comunicación se realiza mediante **HTTP/REST**.
-* **Mecanismo:** Se utiliza la clase **`ApiClient.java`** (basada en el `java.net.http.HttpClient`) para la comunicación.
-* **Datos:** Los datos se transfieren como **objetos tipados** (`Drink`, `Appetizer`) gracias a la serialización/deserialización de **Jackson**.
-* **Autorización:** (Pendiente de implementación segura). Actualmente, el cliente confía en la API tras la autenticación inicial.
-
-### Principio de Diseño
-
-La separación del *frontend* y el *backend* se logra mediante el uso de **módulos de Maven independientes** (`server` y `src`), cumpliendo con la recomendación de diseño.
+- Protocolo: HTTP/REST
+- Cliente HTTP: `java.net.http.HttpClient`
+- Serialización/deserialización de datos: Jackson
+- La lógica de comunicación está centralizada en la clase `ApiClient`
 
 ---
 
 ## 9. Autenticación y autorización
-El sistema implementa autenticación básica basada en validación de usuario. La autorización se gestiona a partir del rol asociado.
 
-Buenas prácticas asociadas al proyecto:
-
-Almacenamiento seguro de credenciales.
-
-Uso de HTTPS en despliegues productivos.
+- Autenticación básica basada en la validación del usuario
+- Roles simples:
+  - **Admin**
+  - **Cajero**
+- La autorización se gestiona a nivel de interfaz
+- Seguridad avanzada (JWT, OAuth, cifrado de contraseñas) pendiente de implementación
 
 ---
 
 ## 10. Tests, CI y calidad
 
-El backend incorpora JUnit 5 para pruebas unitarias e integradas.
-Los tests cubren la lógica de negocio y los repositorios.
-
-Repositorios, controladores y servicios son susceptibles de ser evaluados mediante entornos de prueba basados en Spring Boot Test.
+- Tests unitarios implementados con **JUnit 5**
+- Uso de **Spring Boot Test** para pruebas de integración
+- Se testean principalmente:
+  - Repositorios
+  - Controladores
+  - Lógica de negocio
+- No existe actualmente una pipeline de CI automatizada
 
 ---
 
-## 11. Docker & despliegue
+## 11. Docker y despliegue
 
-El proyecto integra un docker-compose.yml orientado a levantar MySQL y dar soporte al script de arranque.
-
-El despliegue habitual se realiza mediante:
-
-Contenedores Docker para la base de datos.
-
-Ejecución directa del servidor y cliente desde Maven.
+- MySQL se ejecuta dentro de un contenedor Docker
+- El archivo `docker-compose.yml` define el servicio de base de datos
+- El backend y el frontend se ejecutan mediante Maven
+- El despliegue está pensado para entornos locales o académicos
 
 ---
 
 ## 12. Contribuir
 
-Procedimiento estándar:
+Para contribuir al proyecto:
 
-Crear rama dedicada con git checkout -b feature/<nombre>.
-
-Mantener commits acotados y descriptivos.
-
-Ejecutar pruebas antes de abrir un Pull Request.
-
-Incluir documentación actualizada cuando sea pertinente.
-
-Los PR deben mantener criterios consistentes de calidad y claridad
-
-Requisitos para PR:
-- Tests que cubran la funcionalidad añadida o modificada.
-- Linter pasado (ESLint/Prettier).
-- Documentación actualizada si hay cambios en API o DB.
-
-Plantilla de issues y PRs (recomendado) en .github/ISSUE_TEMPLATE/ y PULL_REQUEST_TEMPLATE.md
+1. Crear una rama:
+   ```bash
+   git checkout -b feature/<nombre>
+2. Mantener commits pequeños y descriptivos  
+3. Ejecutar los tests antes de abrir un Pull Request  
+4. Actualizar la documentación si se modifica la API o el modelo de datos
 
 ---
 
-## 13. Troubleshooting (problemas comunes)
-- "Error: connection refused" -> comprobar que PostgreSQL está arriba y variables de entorno DB correctas.
-- Migrations no detectadas -> revisar carpeta migrations y comando usado; verificar conexión a la DB.
-- Tokens inválidos -> revisar secrets y hora del servidor (timezone).
+## 13. Troubleshooting
 
-Logs útiles:
-- backend logs (stdout/stderr)
-- docker logs <container>
+Problemas comunes y posibles soluciones:
+
+- **Connection refused**
+  - Verificar que la base de datos MySQL esté en ejecución
+  - Comprobar la configuración de conexión y las variables de entorno
+
+- **La API no responde**
+  - Asegurarse de que el backend esté activo y escuchando en el puerto `8080`
+
+- **Errores de base de datos**
+  - Revisar el archivo `db/init.sql`
+  - Consultar los logs del contenedor correspondiente:
+    ```bash
+    docker logs <nombre_contenedor>
+    ```
 
 ---
 
-## 14. Contacto y mantenimiento.
+## 14. Contacto y mantenimiento
 
-El mantenimiento del proyecto se gestiona a través de los Issues del repositorio y los Pull Requests.
-La licencia debe definirse en el archivo LICENSE.md situado en la raíz.
+El mantenimiento del proyecto se gestiona mediante:
+- Issues del repositorio
+- Pull Requests
 
 ---
 
 ## 15. Licencia
-Añadir la licencia del proyecto (MIT, Apache-2.0, etc.). Archivo recomendado: LICENSE.md en la raíz del repo.
 
----
+La licencia del proyecto está pendiente de definir.  
+Archivo recomendado: `LICENSE.md`
+
