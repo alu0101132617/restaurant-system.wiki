@@ -1,9 +1,25 @@
 # Restaurant System — Wiki
 
 Bienvenido/a/e a la wiki del proyecto **Restaurant System**.
+---
+![Picture2](https://github.com/user-attachments/assets/31e73cdd-dd44-498a-bb92-486e502745be)
+---
+[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=alu0101132617_restaurant-system)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![SonarQube Cloud](https://sonarcloud.io/images/project_badges/sonarcloud-highlight.svg)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=coverage)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+
+[![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Bugs](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=bugs)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Code Smells](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=code_smells)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
+[![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=alu0101132617_restaurant-system&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=alu0101132617_restaurant-system)
 
 ---
-
 ## Índice
 1. Resumen del proyecto  
 2. Objetivos y alcance  
@@ -17,9 +33,8 @@ Bienvenido/a/e a la wiki del proyecto **Restaurant System**.
 10. Tests, CI y calidad  
 11. Docker y despliegue  
 12. Contribuir  
-13. Troubleshooting  
-14. Contacto y mantenimiento  
-15. Licencia  
+13. Contacto y mantenimiento  
+14. Licencia  
 
 ---
 
@@ -55,7 +70,7 @@ El proyecto sigue una **arquitectura de tres capas**, lo que favorece la escalab
 - Autenticación de usuarios.
 - Gestión básica de precios y productos.
 - Interfaz gráfica sencilla separada por roles.
-- Base de datos relacional.
+- MySQL como Base de Datos.
 - Cobro de cuentas y expedición de recibos.
 
 ### Fuera de alcance (actualmente)
@@ -91,60 +106,74 @@ El proyecto se apoya en una arquitectura orientada a servicios con el siguiente 
 ## 4. Estructura del repositorio
 La organización del repositorio refleja la separación entre cliente y servidor.
 
-### Módulos principales
+| Directorio | Contenido                  | Función                  |
+| ---------- | -------------------------- | ------------------------ |
+| `server`   | Backend REST (Spring Boot) | Lógica y persistencia    |
+| `src`      | Cliente Swing              | UI y cliente HTTP        |
+| `db`       | Scripts SQL (00–05)        | Esquema, triggers, datos |
+| `scripts`  | `launch-system.sh`         | Arranque asistido        |
 
-| Directorio | Contenido | Función |
-|----------|----------|--------|
-| `server` | Middleware REST (Spring Boot) | Lógica de negocio y persistencia |
-| `src` | Cliente Java Swing | Interfaz gráfica y cliente HTTP |
-| `db` | Scripts .sql | Inicialización de la base de datos |
----
+Subcarpetas clave backend:
+- [server/src/main/java/es/ull/esit/server/controller](server/src/main/java/es/ull/esit/server/controller)
+- [server/src/main/java/es/ull/esit/server/middleware/model](server/src/main/java/es/ull/esit/server/middleware/model)
+- [server/src/main/java/es/ull/esit/server/repo](server/src/main/java/es/ull/esit/server/repo)
+- [server/src/main/java/es/ull/esit/server/config/SecurityConfig.java](server/src/main/java/es/ull/esit/server/config/SecurityConfig.java)
 
-### Módulo `server` (Backend)
-
-| Subdirectorio | Función |
-|--------------|--------|
-| `controller` | Controladores REST (`/api/*`) |
-| `model` | Entidades JPA |
-| `repo` | Repositorios Spring Data |
-
----
-
-### Módulo `src` (Cliente)
-
-| Subdirectorio | Función |
-|--------------|--------|
-| `app` | Lógica de UI y control de eventos |
-| `middleware` | Cliente HTTP (`ApiClient`) |
-| `resources/ui` | Formularios y recursos gráficos |
 
 ---
 
 ## 5. Instalación y ejecución local
-
 El proyecto utiliza **Docker Compose** para la base de datos y **Maven** para los servicios Java.
 
 ### Requisitos
 - JDK 17 o superior
-- Maven 3.x
+- Maven 3.9+
 - Git
 - Docker y Docker Compose
-
----
-
-### Clonar el repositorio
+1) Clonar el repositorio
 ```bash
 git clone https://github.com/alu0101132617/restaurant-system.git
 cd restaurant-system
+```
+
+2) Levantar la base de datos (MySQL)
+```bash
+docker compose up -d
+# Esperar a que finalice la inicialización (db/*.sql)
+docker logs restaurant-mysql
+```
+
+3) Arrancar el backend (Spring Boot)
+```bash
+mvn -f server clean spring-boot:run
+```
+
+4) Verificar salud de la API
+```bash
+curl http://localhost:8080/api/health
+```
+
+5) Lanzar el frontend (Java Swing)
+
+Ejecutar desde IDE (IntelliJ/NetBeans/Eclipse) la clase principal en `src/main/java` con la API disponible en `http://localhost:8080`.
+
+
+### Alternativa para arrancar BD, backend and fronted automáticamente:
+
+`scripts/launch-system.sh` para arrancar DB y backend automáticamente.
+
+### Configuración por defecto (server/src/main/resources/application.properties):
+- DB_URL: `jdbc:mysql://localhost:3306/project3`
+- DB_USER: `restaurant`
+- DB_PASS: `secret`
+- API base: `http://localhost:8080`
+
+---
 
 ## 6. Base de datos: modelo y migraciones
-
 La persistencia de datos se gestiona mediante **Spring Data JPA** (Hibernate) sobre una base de datos **MySQL**, evitando la necesidad de escribir consultas SQL directamente en el código del backend.
 
 ### Modelo de entidades
-
-El modelo actual está orientado a la gestión del menú y a la autenticación básica del personal del restaurante.
-
 | Entidad | Campos principales | Descripción |
 |-------|------------------|-------------|
 | `Drink` | `drinksId`, `itemDrinks`, `drinksPrice` | Representa las bebidas disponibles en la carta |
@@ -154,33 +183,30 @@ El modelo actual está orientado a la gestión del menú y a la autenticación b
 
 ### Migraciones y esquema
 
-- La inicialización de la base de datos se realiza mediante el archivo `db/init.sql`
-- Dicho archivo define:
-  - La estructura inicial de las tablas (DDL)
-  - Datos de ejemplo o datos semilla (DML), si aplica
-- No se utilizan herramientas de versionado de esquema como Flyway o Liquibase
-- La ejecución del script se realiza automáticamente al levantar el contenedor MySQL con Docker Compose
+- La inicialización de la base de datos se realiza de manera automática con Docker Compose montando:
+- [db/00-create-db.sql](db/00-create-db.sql)
+- [db/01-tables.sql](db/01-tables.sql)
+- [db/02-procedures.sql](db/02-procedures.sql)
+- [db/03-triggers.sql](db/03-triggers.sql)
+- [db/04-privileges.sql](db/04-privileges.sql)
+- [db/05-data.sql](db/05-data.sql)
 
 ---
 
 ## 7. API — Endpoints principales
 
-La API REST está implementada con **Spring Boot** y se expone en la siguiente URL base:
-http://localhost:8080/api
-
+La API REST está implementada con **Spring Boot** y se expone en la siguiente URL base: http://localhost:8080/api
 
 ### Autenticación y personal
-
-| Endpoint | Método | Descripción |
-|--------|--------|------------|
-| `/login` | POST | Autenticación básica de cajeros mediante nombre |
-| `/cashiers` | GET, POST | Listado y creación de cuentas de cajero |
-| `/cashiers/{id}` | PUT, DELETE | Actualización o eliminación de un cajero |
+- `POST /api/login`
+- `GET /api/cashiers`
+- `GET /api/cashiers/{id}`
+- `GET /api/cashiers/name/{name}`
+- `PUT /api/cashiers/{id}`
 
 ### Gestión de productos (menú)
 
 CRUD completo para cada tipo de producto:
-
 - Bebidas: `/drinks`
 - Aperitivos: `/appetizers`
 - Platos principales: `/maincourses`
@@ -191,102 +217,94 @@ Cada recurso admite los métodos:
 - `PUT` (actualizar)
 - `DELETE` (eliminar)
 
+### Otros:
+- `GET /api/menu`
+- `GET /api/health`  |  `GET /api/db-check`
 ---
 
-## 8. Frontend (Cliente de escritorio)
-
+## 8. Frontend (Cliente)
 El frontend es una aplicación de escritorio desarrollada en **Java Swing**, diseñada para ser ligera y fácil de usar por el personal del restaurante.
 
 ### Pantallas principales
-
-- `Login`: pantalla de acceso
-- `Frame1`: menú principal y toma de pedidos
-- `adminProducts`: gestión de artículos y precios
+- `Login`: inicio de sesión del usuario (admin o cashier).
+- `AdminLogin`: muestra opciones del usuario con rol 'admi': _Update Prices_ o _Menu_.
+- `CashierLogin`: muestra opciones del usuario con rol 'cashier': _About us_ o _Menu_.
+- `AdminProducts`: se accede desde el botón _Update Prices_. Permite gestionar productos y precios de la carta.
+- `Order`: se accede desde el botón _Menu_. Permite gacturar pedidos y generar recibos.
 
 ### Comunicación con el backend
-
-- Protocolo: HTTP/REST
-- Cliente HTTP: `java.net.http.HttpClient`
-- Serialización/deserialización de datos: Jackson
-- La lógica de comunicación está centralizada en la clase `ApiClient`
+- Protocolo: HTTP/REST.
+- Cliente HTTP: `java.net.http.HttpClient`.
+- Serialización/deserialización de datos: Jackson.
+- La lógica de comunicación está centralizada en la clase `ApiClient`.
 
 ---
 
 ## 9. Autenticación y autorización
-
-- Autenticación básica basada en la validación del usuario
+- Autenticación básica: inicio de seción vía POST `/api/login` (valida contra `users`).
 - Roles simples:
-  - **Admin**
-  - **Cajero**
-- La autorización se gestiona a nivel de interfaz
+  - **admin**
+  - **cashier**
+- La autorización se gestiona a nivel de interfaz. La API no mantiene sesión ni emite tokens, responde con datos mínimos del usuario y su rol.
 - Seguridad avanzada (JWT, OAuth, cifrado de contraseñas) pendiente de implementación
 
+### Flujo de autenticación
+  1) El cliente envía credenciales.
+  2) El backend comprueba usuario/contraseña en `users`.
+  3) Respuestas:
+     - 200 OK: credenciales válidas.
+     - 401 Unauthorized: credenciales inválidas.
 ---
 
-## 10. Tests, CI y calidad
+### 10. Tests y calidad
+- Pruebas (JUnit 5)
+  - Backend: `mvn -f server clean test`
+  - Cliente: `mvn -DskipTests=false test` (o desde el IDE)
 
-- Tests unitarios implementados con **JUnit 5**
-- Uso de **Spring Boot Test** para pruebas de integración
-- Se testean principalmente:
-  - Repositorios
-  - Controladores
-  - Lógica de negocio
-- No existe actualmente una pipeline de CI automatizada
+- Análisis estático (informes en server/target/site)
+  - Checkstyle: `mvn -f server checkstyle:check`
+  - PMD: `mvn -f server pmd:check`
+  - SpotBugs: `mvn -f server com.github.spotbugs:spotbugs-maven-plugin:check`
+  - Dependency-Check: `mvn -f server org.owasp:dependency-check-maven:check`
+
+- Cobertura (JaCoCo)
+  - `mvn -f server clean test jacoco:report`
+  - Informe: `server/target/site/jacoco/index.html`
+
+- SonarCloud (requiere SONAR_TOKEN)
+  - `export SONAR_TOKEN=<token>`
+  - `mvn -f server -DskipTests=false verify sonar:sonar -Dsonar.host.url=https://sonarcloud.io -Dsonar.projectKey=alu0101132617_restaurant-system -Dsonar.organization=<org> -Dsonar.token="$SONAR_TOKEN"`
 
 ---
 
 ## 11. Docker y despliegue
-
-- MySQL se ejecuta dentro de un contenedor Docker
-- El archivo `docker-compose.yml` define el servicio de base de datos
-- El backend y el frontend se ejecutan mediante Maven
-- El despliegue está pensado para entornos locales o académicos
+- MySQL se ejecuta dentro de un contenedor Docker (ver [docker-compose.yml](docker-compose.yml)).
+- Scripts SQL montados como `docker-entrypoint-*.d`.
+- El backend y el frontend se ejecutan mediante Maven.
+- El despliegue se automatiza en el script `launch-system.sh`.
 
 ---
 
 ## 12. Contribuir
-
 Para contribuir al proyecto:
-
 1. Crear una rama:
    ```bash
    git checkout -b feature/<nombre>
-2. Mantener commits pequeños y descriptivos  
-3. Ejecutar los tests antes de abrir un Pull Request  
-4. Actualizar la documentación si se modifica la API o el modelo de datos
+```
+2. Mantener commits pequeños y descriptivos.
+3. Ejecutar los tests antes de abrir un Pull Request.
+4. Actualizar la documentación si se modifica la API o el modelo de datos.
 
 ---
 
-## 13. Troubleshooting
-
-Problemas comunes y posibles soluciones:
-
-- **Connection refused**
-  - Verificar que la base de datos MySQL esté en ejecución
-  - Comprobar la configuración de conexión y las variables de entorno
-
-- **La API no responde**
-  - Asegurarse de que el backend esté activo y escuchando en el puerto `8080`
-
-- **Errores de base de datos**
-  - Revisar el archivo `db/init.sql`
-  - Consultar los logs del contenedor correspondiente:
-    ```bash
-    docker logs <nombre_contenedor>
-    ```
-
----
-
-## 14. Contacto y mantenimiento
-
+## 13. Contacto y mantenimiento
 El mantenimiento del proyecto se gestiona mediante:
-- Issues del repositorio
-- Pull Requests
+- Issues del repositorio.
+- Pull Requests.
 
 ---
 
-## 15. Licencia
-
+## 14. Licencia
 La licencia del proyecto está pendiente de definir.  
 Archivo recomendado: `LICENSE.md`
 
