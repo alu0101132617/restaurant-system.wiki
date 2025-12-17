@@ -97,9 +97,7 @@ La organización del repositorio refleja la separación entre cliente y servidor
 |----------|----------|--------|
 | `server` | Middleware REST (Spring Boot) | Lógica de negocio y persistencia |
 | `src` | Cliente Java Swing | Interfaz gráfica y cliente HTTP |
-| `db` | `init.sql` | Inicialización de la base de datos |
-| `Docs` | Diagramas y documentación | Documentación técnica |
-
+| `db` | Scripts .sql | Inicialización de la base de datos |
 ---
 
 ### Módulo `server` (Backend)
