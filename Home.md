@@ -290,7 +290,6 @@ Para contribuir al proyecto:
 1. Crear una rama:
    ```bash
    git checkout -b feature/<nombre>
-```
 2. Mantener commits pequeños y descriptivos.
 3. Ejecutar los tests antes de abrir un Pull Request.
 4. Actualizar la documentación si se modifica la API o el modelo de datos.
